@@ -3,8 +3,9 @@
 # e roda deploy/vps-preparar.sh, que na 1ª vez instala tudo (porta livre > 1000, serviço, proxy reverso + HTTPS)
 # e nas seguintes só atualiza e reinicia.
 #
-# Segredo OBRIGATÓRIO (Settings > Secrets and variables > Actions > Secrets):
-#   VPS_SSH_KEY   chave privada SSH com acesso de root à VPS (a mesma do APPET)
+# Duas formas de manter a VPS atualizada (use uma):
+#   a) VPS_SSH_KEY (segredo): chave privada SSH com acesso de root; o GitHub envia a cada push.
+#   b) sem segredo: rode na VPS deploy/autoconfigurar.sh; ela confere o GitHub a cada 10 minutos.
 # Segredo OPCIONAL:
 #   M3D_ENV_COMUM credenciais comuns a TODOS os apps m3d.pro (as mesmas do APPET); vira /etc/m3d/comum.env.
 #                 Sem ele, o JAH usa o /etc/m3d/comum.env que já está na VPS e as chaves de IA do APPET.
@@ -50,7 +51,8 @@ jobs:
           KEY: ${{ secrets.VPS_SSH_KEY }}
         run: |
           if [ -z "$KEY" ]; then
-            echo "::error::Falta o segredo VPS_SSH_KEY (Settings > Secrets and variables > Actions). Use a mesma chave do APPET e rode de novo."; exit 1
+            echo "::notice::Sem o segredo VPS_SSH_KEY: nada a fazer aqui. Se a VPS foi configurada com deploy/autoconfigurar.sh, ela mesma se atualiza em até 10 minutos."
+            echo "SEM_CHAVE=1" >> "$GITHUB_ENV"; exit 0
           fi
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "$KEY" | tr -d '\r' > ~/.ssh/vps && chmod 600 ~/.ssh/vps
@@ -60,15 +62,18 @@ jobs:
           echo "SUDO=$([ "$USUARIO" = root ] && echo '' || echo 'sudo -n')" >> "$GITHUB_ENV"
 
       - name: Testar acesso
+        if: env.SEM_CHAVE != '1'
         run: $SSH "echo conectado em \$(hostname) como \$(whoami)"
 
       - name: Copiar o app para a VPS
+        if: env.SEM_CHAVE != '1'
         run: |
           $SSH "$SUDO mkdir -p '$PASTA' && $SUDO chown -R \$(whoami) '$PASTA' && (command -v rsync >/dev/null || ($SUDO apt-get update -qq && $SUDO apt-get install -y -qq rsync))"
           rsync -az --stats --exclude 'jah.env' --exclude 'node_modules/' --exclude '.DS_Store' \
             -e "ssh -i $HOME/.ssh/vps -p $PORTA_SSH" public server deploy "$USUARIO@$HOST:$PASTA/" | tail -8
 
       - name: Enviar credenciais comuns (se o segredo M3D_ENV_COMUM existir)
+        if: env.SEM_CHAVE != '1'
         env:
           M3D_ENV_COMUM: ${{ secrets.M3D_ENV_COMUM }}
         run: |
@@ -80,6 +85,7 @@ jobs:
           fi
 
       - name: Instalar ou atualizar, proxy reverso e HTTPS
+        if: env.SEM_CHAVE != '1'
         run: |
           EXTRA=""; [ -n "$EMAIL_CERT" ] && EXTRA="--email $EMAIL_CERT"
           $SSH "cd '$PASTA' && $SUDO bash deploy/vps-preparar.sh --dominio '$DOMINIO' $EXTRA ${COMUM_ARG:-}"

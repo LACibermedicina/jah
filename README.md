@@ -13,6 +13,16 @@ O JAH desliga o provedor anônimo e gratuito (`AI_POLLINATIONS_ANON=false`) porq
 
 Endereço: **https://jah.m3d.pro**
 
+## Instalar na VPS (uma linha)
+
+No terminal da VPS, como root:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/LACibermedicina/jah/main/deploy/autoconfigurar.sh | bash
+```
+
+Baixa o código em `/opt/jah`, instala tudo (Node, porta livre acima de 1000, serviço `jah`, IA igual à do APPET, proxy reverso `jah.m3d.pro` e HTTPS) e liga a **atualização automática**: a cada 10 minutos a VPS confere o GitHub e se atualiza sozinha quando houver mudança. Não precisa de chave SSH no GitHub. Opções: `EMAIL=voce@exemplo.com` (certificado), `SEM_AUTO=1` (sem atualização automática), antes do `bash`.
+
 ## Como é publicado
 
 Mesmo modelo do APPET. A cada push na `main` que mude `public/`, `deploy/` ou o workflow, o GitHub Actions ([`deploy.yml`](.github/workflows/deploy.yml)):
@@ -23,7 +33,7 @@ Mesmo modelo do APPET. A cada push na `main` que mude `public/`, `deploy/` ou o 
 
 Para publicar à mão: **Actions → Publicar na VPS → Run workflow**.
 
-## Para ligar (uma vez)
+## Alternativa: publicar pelo GitHub Actions (com chave SSH)
 
 1. **DNS:** registro **A** `jah` → `159.223.22.82` no domínio `m3d.pro`.
 2. **Segredo `VPS_SSH_KEY`:** em *Settings → Secrets and variables → Actions → New repository secret*, cole a mesma chave privada usada no APPET.
