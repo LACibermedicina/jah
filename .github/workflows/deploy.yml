@@ -1,0 +1,69 @@
+# Publica o JAH na VPS a cada push na main (ou à mão: Actions > "Publicar na VPS" > Run workflow).
+# Mesmo modelo do APPET: copia public/ e deploy/ para a VPS (rsync: não apaga nada lá)
+# e roda deploy/vps-preparar.sh, que na 1ª vez instala tudo (porta livre > 1000, serviço, proxy reverso + HTTPS)
+# e nas seguintes só atualiza e reinicia.
+#
+# Segredo OBRIGATÓRIO (Settings > Secrets and variables > Actions > Secrets):
+#   VPS_SSH_KEY   chave privada SSH com acesso de root à VPS (a mesma do APPET)
+# Variáveis OPCIONAIS (aba Variables), com estes padrões:
+#   VPS_HOST (159.223.22.82)  VPS_USER (root)  VPS_PORT (22)  VPS_DIR (/opt/jah)
+#   DOMINIO (jah.m3d.pro)  EMAIL_CERT (e-mail para o Let's Encrypt)
+name: Publicar na VPS
+
+on:
+  push:
+    branches: [main]
+    paths: ['public/**', 'deploy/**', '.github/workflows/deploy.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: publicar-vps
+  cancel-in-progress: false
+
+env:
+  HOST: ${{ vars.VPS_HOST || '159.223.22.82' }}
+  USUARIO: ${{ vars.VPS_USER || 'root' }}
+  PORTA_SSH: ${{ vars.VPS_PORT || '22' }}
+  PASTA: ${{ vars.VPS_DIR || '/opt/jah' }}
+  DOMINIO: ${{ vars.DOMINIO || 'jah.m3d.pro' }}
+  EMAIL_CERT: ${{ vars.EMAIL_CERT || '' }}
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Conferir arquivos
+        run: |
+          test -s public/index.html
+          bash -n deploy/vps-preparar.sh
+
+      - name: Preparar SSH
+        env:
+          KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error::Falta o segredo VPS_SSH_KEY (Settings > Secrets and variables > Actions). Use a mesma chave do APPET e rode de novo."; exit 1
+          fi
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" | tr -d '\r' > ~/.ssh/vps && chmod 600 ~/.ssh/vps
+          for i in 1 2 3 4 5 6; do ssh-keyscan -T 15 -p "$PORTA_SSH" -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null && break; echo "VPS ainda não respondeu na porta $PORTA_SSH (tentativa $i)"; sleep 20; done
+          [ -s ~/.ssh/known_hosts ] || { echo "::error::A VPS $HOST não respondeu na porta SSH $PORTA_SSH."; exit 1; }
+          echo "SSH=ssh -i $HOME/.ssh/vps -p $PORTA_SSH -o ServerAliveInterval=30 $USUARIO@$HOST" >> "$GITHUB_ENV"
+          echo "SUDO=$([ "$USUARIO" = root ] && echo '' || echo 'sudo -n')" >> "$GITHUB_ENV"
+
+      - name: Testar acesso
+        run: $SSH "echo conectado em \$(hostname) como \$(whoami)"
+
+      - name: Copiar o app para a VPS
+        run: |
+          $SSH "$SUDO mkdir -p '$PASTA' && $SUDO chown -R \$(whoami) '$PASTA' && (command -v rsync >/dev/null || ($SUDO apt-get update -qq && $SUDO apt-get install -y -qq rsync))"
+          rsync -az --stats --exclude 'jah.env' --exclude '.DS_Store' \
+            -e "ssh -i $HOME/.ssh/vps -p $PORTA_SSH" public deploy "$USUARIO@$HOST:$PASTA/" | tail -8
+
+      - name: Instalar ou atualizar, proxy reverso e HTTPS
+        run: |
+          EXTRA=""; [ -n "$EMAIL_CERT" ] && EXTRA="--email $EMAIL_CERT"
+          $SSH "cd '$PASTA' && $SUDO bash deploy/vps-preparar.sh --dominio '$DOMINIO' $EXTRA"

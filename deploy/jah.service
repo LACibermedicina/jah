@@ -1,0 +1,18 @@
+[Unit]
+Description=JAH - Jogos e Altas Habilidades (pagina estatica)
+After=network.target
+
+[Service]
+Type=simple
+User=__USER__
+EnvironmentFile=__DIR__/jah.env
+ExecStart=/usr/bin/python3 -m http.server ${PORT} --bind 127.0.0.1 --directory __DIR__/public
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

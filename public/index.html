@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JAH — Jogos e Altas Habilidades</title>
+<meta name="claude:search" content="JAH, Jogos e Altas Habilidades: aplicativo de triagem para crianças de cerca de 9 anos, com tema de fundo do mar. A criança joga cinco missões curtas (padrões, memória, atenção, palavras e ideias), família e escola respondem a um questionário sobre altas habilidades, atenção, autismo e aprendizagem, e a página monta um relatório para levar a um profissional. Não é diagnóstico.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#06282f);--ink:light-dark(#0b333b,#e9f8f7);--soft:light-dark(#dff4f1,#0d3c45);--mut:light-dark(#42656b,#a9cdd0);--line:light-dark(#b4d8d6,#25606a);--sea:#0b7285;--deep:#07505f;--sun:#ffd43b;--coral:light-dark(#c92f1d,#ff8f7e);--bar:light-dark(#0b7285,#4cc3cf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.08;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(34px,7vw,52px)}h2{font-size:clamp(27px,5vw,36px)}h3{font-size:21px}p{margin:0 0 1em;max-width:66ch}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.in{max-width:1000px;margin:auto}[hidden]{display:none!important}
+button{font:700 17px/1.25 Nunito,system-ui,sans-serif;min-height:48px;padding:10px 20px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button.go{background:var(--sun);border-color:var(--sun);color:#1c2f33}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.small{font-size:15px;color:var(--mut)}a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+nav{background:var(--deep);padding:8px max(5vw,16px)}nav div{max-width:1000px;margin:auto;display:flex;gap:4px}
+nav a{flex:1;color:#fff;text-decoration:none;font-weight:700;font-size:15px;text-align:center;padding:11px 4px;border-radius:10px}
+nav a[aria-current]{background:#fff;color:#07505f}nav a:focus-visible{outline-color:#ffd43b}
+</style>
+<nav id="nav" aria-label="Seções"><div><a href="#inicio">Início</a><a href="#missoes">Missões</a><a href="#adultos">Adultos</a><a href="#relatorio">Relatório</a></div></nav>
+
+<main id="inicio">
+<style>
+.hero{background:var(--sea);color:#fff}.hero .in{padding:clamp(22px,4vw,44px) max(5vw,16px) 0;max-width:1100px}.hero svg{display:block;width:100%;height:clamp(230px,38vw,400px)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:28px}.steps p{margin-bottom:.7em}
+.warn{background:var(--soft)}
+</style>
+<section class="hero"><div class="in"><h1>JAH<span style="display:block;font-size:.5em;font-weight:600;margin-top:.15em">Jogos e Altas Habilidades</span></h1>
+<p>Triagem de sinais de altas habilidades e neurodivergência, para crianças de cerca de 9 anos. Missões para a criança, perguntas para os adultos e um relatório para levar à consulta.</p>
+<div class="row"><button class="go" data-go="missoes">Começar as missões</button></div></div>
+<svg viewBox="0 0 1000 400" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Submarino amarelo explorando o fundo do mar">
+<defs><linearGradient id="w" x2="0" y2="1"><stop stop-color="#0b7285"/><stop offset="1" stop-color="#075566"/></linearGradient><linearGradient id="g" x2="0" y2="1"><stop stop-color="#c9f5f2"/><stop offset="1" stop-color="#58bcc6"/></linearGradient><clipPath id="hull"><rect x="355" y="130" width="290" height="140" rx="70"/></clipPath></defs>
+<path fill="url(#w)" d="M0 0h1000v400H0z"/><path fill="#fff" opacity=".07" d="M300 0h90L210 400H30zM560 0h60l-60 400H400z"/>
+<path fill="#0d6474" d="M0 300q120-90 250-30t260-20 250 10 240-40v180H0z"/>
+<path fill="#063f4c" d="M0 350q200-60 420-15t580-25v90H0z"/>
+<path fill="#e8c98b" d="M0 380q250-35 500-12t500-12v44H0z"/>
+<g fill="none" stroke-linecap="round" stroke="#ff7a68" stroke-width="13"><path d="M300 378v-62M300 350q-30-4-30-42M300 342q28-4 28-40"/><path d="M712 376v-76M712 345q-32-4-32-46M712 330q30-2 32-44"/></g>
+<g fill="none" stroke-linecap="round" stroke="#2fb39a" stroke-width="9"><path d="M350 378q-16-30 0-58t0-50"/><path d="M760 374q16-28 0-54t2-44"/></g>
+<path fill="#ffe98f" opacity=".22" d="M640 180 1000 90v230L640 225z"/>
+<path fill="#d99a12" d="M470 135V92h74v43zM500 92V58h42v14h-28v20z"/><path fill="#d99a12" d="m362 175-52-36v124l52-36z"/>
+<rect x="355" y="130" width="290" height="140" rx="70" fill="#ffd43b"/><g clip-path="url(#hull)"><path fill="#eba91c" d="M340 225q160 45 320-10v70H340z"/><path fill="#fff3b0" d="M390 138h200v10H390z"/></g>
+<g stroke="#eba91c" stroke-width="10" fill="url(#g)"><circle cx="435" cy="193" r="28"/><circle cx="512" cy="193" r="28"/><circle cx="592" cy="193" r="34"/></g>
+<circle cx="592" cy="200" r="15" fill="#8a5237"/><path d="M576 197q4-20 22-17 12 4 10 17-14-8-32 0z" fill="#2b1a14"/><circle cx="587" cy="202" r="2"/><circle cx="598" cy="202" r="2"/><path d="M587 207q6 5 11 0" stroke="#2b1a14" stroke-width="2" fill="none"/>
+<g fill="none" stroke="#c9f5f2" stroke-width="4" opacity=".7"><circle cx="285" cy="165" r="11"/><circle cx="262" cy="125" r="7"/><circle cx="290" cy="90" r="14"/></g>
+<g id="f1"><path fill="#ff7a68" d="m816 190 34-22v44z"/><ellipse cx="795" cy="190" rx="34" ry="20" fill="#ff7a68"/><path fill="#fff" d="M792 170q9 20 0 40h-9q8-20 0-40z"/><circle cx="774" cy="185" r="4" fill="#24313a"/></g>
+<use href="#f1" transform="translate(-640 60)"/></svg></section>
+<section class="band"><div class="in steps">
+<div><h3>A criança joga</h3><p>Cinco missões, uns 12 minutos. Pode fazer em dias diferentes, descansada e sem pressa.</p><p class="small" id="st1"></p><button data-go="missoes">Ver missões</button></div>
+<div><h3>Os adultos respondem</h3><p>Um questionário para a família e outro igual para a escola. Uns 8 minutos cada.</p><p class="small" id="st2"></p><button data-go="adultos">Responder</button></div>
+<div><h3>O relatório junta tudo</h3><p>Mostra onde há mais sinais, quem procurar e o que perguntar na consulta.</p><p class="small" id="st3"></p><button data-go="relatorio">Abrir relatório</button></div></div></section>
+<section class="band warn"><div class="in"><h2>Isto não é um diagnóstico</h2><p>Nenhum aplicativo diagnostica TDAH, autismo, dislexia ou superdotação. As perguntas e os jogos são originais, não foram validados cientificamente e não têm tabela de comparação por idade. Poucos sinais aqui também não descartam nada: se você está preocupado, procure avaliação.</p><p class="small">As respostas ficam só neste navegador, sem nome da criança. Para guardar, copie o relatório.</p></div></section>
+</main>
+
+<style>
+.mis{display:grid;gap:0;border-top:2px solid var(--line)}.mis>div{display:grid;grid-template-columns:54px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:2px solid var(--line)}.mis p,.mis h3{margin:0}.mis svg{width:54px;height:54px}
+.mis small{font-size:14px;color:var(--mut)}@media(max-width:480px){.mis>div{grid-template-columns:44px 1fr}.mis svg{width:44px}.mis button{grid-column:2;justify-self:start}}
+.game{background:var(--sea);color:#fff;min-height:calc(100vh - 62px);min-height:calc(100dvh - 62px)}.game .in{max-width:640px;text-align:center}.game p{margin-inline:auto}.game .small{color:#d8f3f3}
+.game button:not(.go){background:#fff;color:#0b333b;border-color:#fff}.game button.quit{background:transparent;color:#fff;border-color:#7fc4cc;font-size:15px}.game :focus-visible{outline-color:#ffd43b}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.seq{font:700 clamp(25px,7vw,40px)/1.3 "Baloo 2",sans-serif;margin:24px 0}
+.mx{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:min(100%,300px);margin:12px auto 20px}.mx>*{background:#fff;border-radius:10px;aspect-ratio:1;display:grid;place-items:center;color:#0b333b;font:700 34px "Baloo 2",sans-serif}.mx svg,.opts svg{width:86%;display:block;margin:auto}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.opts.w{grid-template-columns:1fr 1fr}.opts button{padding:8px;font-size:20px;min-height:64px}
+.sea{position:relative;width:min(100%,400px);aspect-ratio:1;margin:auto;background:var(--deep);border-radius:24px}
+.game .sea button{position:absolute;width:20%;height:20%;min-height:0;padding:0;border-radius:50%;background:#5db9c4;border:4px solid #a4e0e5;transform:translate(-50%,-50%)}.game .sea button.on{background:#ffd43b;border-color:#fff}
+.tap{display:grid!important;place-items:center;width:100%;height:min(52vh,380px);background:var(--deep)!important;border:3px solid #7fc4cc!important;border-radius:24px!important;user-select:none;-webkit-user-select:none}.tap svg{width:min(60%,220px);pointer-events:none}
+.game input{font:17px Nunito,sans-serif;padding:12px;border:0;border-radius:12px;flex:1;min-height:48px;background:#fff;color:#0b333b}.game ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px}.game li{background:var(--deep);padding:6px 14px;border-radius:20px;overflow-wrap:anywhere}
+</style>
+<main id="missoes" hidden></main>
+
+<style>
+fieldset{border:0;border-top:2px solid var(--line);margin:0;padding:16px 0}legend{font-weight:700;padding:0;float:left;width:100%;margin-bottom:10px}
+.ans{clear:both;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ans.two{grid-template-columns:repeat(3,1fr)}.ans label{position:relative;cursor:pointer}.ans input{position:absolute;opacity:0;inset:0}.ans span{display:grid;place-items:center;text-align:center;height:100%;min-height:50px;padding:5px;font-size:14px;line-height:1.2;font-weight:600;border:2px solid var(--line);border-radius:12px}
+.ans input:checked+span{background:var(--sea);border-color:var(--sea);color:#fff}.ans input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
+.seg button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}.prog{height:10px;background:var(--soft);border-radius:5px;margin:16px 0 24px}.prog i{display:block;height:100%;border-radius:5px;background:var(--bar)}
+</style>
+<main id="adultos" hidden></main>
+
+<style>
+.dom{padding:20px 0;border-top:2px solid var(--line)}.dom h3{margin-bottom:8px}.b{display:grid;grid-template-columns:58px 1fr 118px;gap:10px;align-items:center;font-size:15px;margin:5px 0}.b div{height:18px;background:var(--soft);border-radius:9px;overflow:hidden}.b i{display:block;height:100%;background:var(--bar)}.b.hi i{background:var(--coral)}.b.hi b{color:var(--coral)}.dom p{margin:10px 0 0}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:22px}.res b{display:block;font:700 29px/1.15 "Baloo 2",sans-serif}.note{background:var(--soft);padding:18px 20px;border-radius:16px;margin:0 0 24px}.note p:last-child{margin:0}
+#rel li{margin-bottom:.5em;max-width:66ch}
+textarea{width:100%;height:220px;font:15px/1.4 Nunito,sans-serif;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin-top:14px}
+</style>
+<main id="relatorio" hidden></main>
+
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY='mente-curiosa-1',blank=()=>({g:{},q:{casa:{},escola:{}},c:{},who:'casa',part:0});
+let S=blank(),stop=()=>{},playing=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.claude?.hot?.snapshot?.(()=>({S}))};
+
+/* ---------- questionário ---------- */
+const FREQ=['Nunca','Às vezes','Muitas vezes','Quase sempre'];
+const D=[
+{id:'ah',n:'Altas habilidades',q:['Aprende assuntos novos mais rápido que outras crianças da mesma idade','Usa vocabulário avançado ou explica ideias complexas com facilidade','Mergulha por muito tempo em assuntos que escolheu, e quer saber cada vez mais','Faz perguntas profundas ou incomuns sobre como o mundo funciona','Tem ideias originais ou resolve problemas de um jeito que surpreende','Percebe padrões, relações ou detalhes que outros não notam','Lembra com precisão de fatos, histórias ou lugares','Mostra talento de destaque em alguma área, como música, desenho, esporte, matemática ou escrita','Fica entediada com tarefas repetitivas que já domina','Preocupa-se com justiça ou temas que costumam interessar a crianças mais velhas'],
+t:'Vale pedir avaliação com psicólogo ou neuropsicólogo que tenha experiência em altas habilidades, e conversar com a escola sobre enriquecimento e atendimento educacional especializado (AEE). Talento em artes, esporte ou liderança também conta, não só notas.'},
+{id:'at',n:'Atenção',q:['Comete erros por descuido em coisas que sabe fazer','Perde o foco no meio de tarefas ou conversas, mesmo querendo continuar','Parece não escutar quando falam diretamente com ela','Começa atividades e deixa pela metade','Tem dificuldade para organizar material, tempo ou etapas','Perde ou esquece objetos e compromissos do dia a dia'],
+t:'Sinais que aparecem em casa e na escola e atrapalham a rotina merecem conversa com pediatra, neuropediatra ou psiquiatra infantil. Sono ruim, ansiedade, tédio e problemas de visão ou audição podem causar sinais parecidos.'},
+{id:'hi',n:'Agitação e impulsividade',q:['Mexe mãos e pés ou se remexe quando precisa ficar sentada','Levanta em momentos em que deveria ficar no lugar','Parece estar sempre em movimento, sem conseguir parar','Responde antes de a pergunta terminar','Tem muita dificuldade de esperar a vez','Interrompe conversas ou brincadeiras dos outros'],
+t:'Observe se acontece em mais de um ambiente e se traz prejuízo. Pediatra, neuropediatra ou psiquiatra infantil pode investigar TDAH, que também existe sem agitação.'},
+{id:'so',n:'Comunicação social, rotina e sentidos',q:['Tem dificuldade para entender regras sociais que ninguém explicou','Leva ao pé da letra piadas, ironias ou expressões','Tem dificuldade para iniciar ou manter conversas de ida e volta','Prefere falar do próprio assunto e não nota se o outro perdeu o interesse','Sofre muito com mudanças de planos ou de rotina','Tem interesses muito intensos e específicos, difíceis de interromper','Incomoda-se demais com sons, roupas, cheiros, luzes ou texturas','Repete movimentos, frases ou rituais para se acalmar ou por prazer'],
+t:'Para investigar autismo, procure neuropediatra ou psiquiatra infantil, de preferência com equipe que inclua psicólogo e fonoaudiólogo. Meninas e crianças com altas habilidades podem disfarçar sinais por esforço.'},
+{id:'ap',n:'Leitura, escrita e matemática',q:['Lê devagar ou com muito esforço para a idade','Troca, omite ou inverte letras e sílabas com frequência','Entende muito melhor quando alguém lê em voz alta','Escreve bem menos do que consegue contar falando','Tem letra muito difícil de ler ou cansa rápido ao escrever','Tem dificuldade persistente com quantidades, contas simples ou horas'],
+t:'Fonoaudiólogo, psicopedagogo e neuropsicólogo podem investigar dislexia, disgrafia e discalculia. Leve cadernos e provas. Confira antes a visão e a audição.'},
+{id:'em',n:'Emoções e bem-estar',q:['Preocupa-se demais ou imagina o pior','Desiste ou se desespera quando não sai perfeito','Tem explosões de choro ou raiva maiores que a situação','Reclama de dor de barriga ou de cabeça antes da escola','Sente-se diferente, sozinha ou sem amigos','Perdeu o interesse por coisas de que gostava'],
+t:'Sofrimento emocional merece cuidado por si só, com ou sem outra condição. Converse com o pediatra ou um psicólogo infantil.'}];
+const CTX=[['dur','Os sinais que mais preocupam duram há mais de 6 meses?'],['ced','Já apareciam quando a criança era menor?'],['pre','Atrapalham a escola, as amizades ou a vida em casa?'],['vis','A visão e a audição foram avaliadas no último ano?'],['son','A criança dorme bem na maioria das noites?'],['mud','Houve mudança ou perda importante nos últimos meses?']];
+const PRO=D.map(d=>d.n).concat('Contexto');
+function adultos(){
+ const el=$('#adultos'),w=S.who,p=S.part,d=D[p],a=S.q[w];
+ const opt=(name,val,labels)=>labels.map((l,i)=>`<label><input type="radio" name="${name}" id="${name}-${i}" value="${i}" ${val===i?'checked':''}><span>${l}</span></label>`).join('');
+ const total=D.reduce((s,d)=>s+d.q.length,0);
+ el.innerHTML=`<section class="band"><div class="in" style="max-width:760px"><h1>Perguntas para adultos</h1>
+ <p>Pense nos últimos 6 meses e compare com outras crianças da mesma idade. Pode deixar em branco o que não souber.</p>
+ <div class="row seg" role="group" aria-label="Quem responde"><button data-w="casa" aria-pressed="${w=='casa'}">Família</button><button data-w="escola" aria-pressed="${w=='escola'}">Escola</button><span class="small" id="cnt"></span></div>
+ <div class="prog"><i style="width:${(p+1)/7*100}%"></i></div><h2 id="qt" tabindex="-1">${PRO[p]}</h2><p class="small">Parte ${p+1} de 7${d?'':', vale para as duas versões'}</p>
+ ${d?d.q.map((q,i)=>`<fieldset><legend>${q}</legend><div class="ans">${opt(d.id+i,a[d.id+i],FREQ)}</div></fieldset>`).join(''):CTX.map(([k,q])=>`<fieldset><legend>${q}</legend><div class="ans two">${opt('x'+k,S.c[k],['Sim','Não','Não sei'])}</div></fieldset>`).join('')}
+ <div class="row" style="margin-top:14px"><button id="pv" ${p?'':'disabled'}>Voltar</button><button class="go" id="nx">${p<6?'Próxima parte':'Ver relatório'}</button></div></div></section>`;
+ const cnt=()=>$('#cnt').textContent=`${Object.keys(S.q[S.who]).length} de ${total} respondidas`;cnt();
+ el.onchange=e=>{const n=e.target.name;if(!n)return;if(n[0]=='x')S.c[n.slice(1)]=+e.target.value;else S.q[S.who][n]=+e.target.value;save();cnt()};
+ const mv=n=>{S.part=n;save();adultos();$('#qt').focus({preventScroll:true});$('.prog').scrollIntoView({block:'start'})};
+ el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{S.who=b.dataset.w;S.part=0;save();adultos()});
+ $('#pv').onclick=()=>mv(p-1);$('#nx').onclick=()=>p<6?mv(p+1):go('relatorio');
+}
+
+/* ---------- desenhos ---------- */
+const FISH='<svg viewBox="0 0 100 70" aria-hidden="true"><path fill="#ff9b5c" d="m66 35 30-25v50z"/><ellipse cx="42" cy="35" rx="38" ry="24" fill="#ff9b5c"/><path fill="#e67736" d="M6 41q36 24 72 0-14 18-36 18T6 41z"/><path fill="#fff" d="M42 11q12 24 0 48H32q12-24 0-48z"/><circle cx="18" cy="30" r="5" fill="#24313a"/></svg>';
+const JELLY='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 50q-10 20 0 42M45 50q10 22 0 46M60 50q-10 22 0 44M72 50q10 18 0 38" fill="none" stroke="#d9b8f0" stroke-width="6" stroke-linecap="round"/><path fill="#c08be6" d="M12 54C12 22 30 6 50 6s38 16 38 48q-10 8-19 0-10 8-19 0-10 8-19 0-9 8-19 0z"/><path fill="#e9d5f8" d="M26 34q6-16 20-18-10 8-12 20z"/></svg>';
+const FILL=['#0b7285','#fff','#ff9b5c'];
+function shp(o){
+ const P=[[[50,50]],[[28,50],[72,50]],[[28,30],[72,30],[50,72]],[[28,28],[72,28],[28,72],[72,72]],[[25,25],[75,25],[50,50],[25,75],[75,75]],[[27,20],[73,20],[27,50],[73,50],[27,80],[73,80]]][(o.n||1)-1],k=o.n>3?11:o.n>1?17:32,f=FILL[o.f||0];
+ return `<svg viewBox="0 0 100 100" aria-hidden="true">${P.map(([x,y])=>`<g transform="translate(${x} ${y}) rotate(${o.r||0}) scale(${k/10})" fill="${f}" stroke="#0b333b" stroke-width="${25/k}">${['<circle r="9"/>','<path d="M-9-9H9V9H-9z"/>','<path d="M0-10 10 8H-10z"/>','<path d="M0-11 8-1H3V11H-3V-1H-8z"/>'][o.s||0]}</g>`).join('')}</svg>`}
+const desc=o=>`${['círculo','quadrado','triângulo','seta'][o.s||0]}, quantidade ${o.n||1}${o.r!=null?', girada '+o.r+' graus':''}, ${['azul','branco','laranja'][o.f||0]}`;
+const grid=f=>[0,1,2].flatMap(r=>[0,1,2].map(c=>f(r,c)));
+const PAT=[
+{s:'3, 6, 9, 12',o:[14,15,16,18],a:1},
+{m:grid((r,c)=>({s:r,n:c+1})),o:[{s:2,n:2},{s:1,n:3},{s:2,n:3},{s:0,n:3}],a:2},
+{s:'1, 2, 4, 8',o:[16,10,12,14],a:0},
+{m:grid((r,c)=>({s:3,r:r*90+c*45})),o:[{s:3,r:225},{s:3,r:315},{s:3,r:180},{s:3,r:270}],a:3},
+{s:'4, 7, 6, 9, 8, 11',o:[9,10,13,14],a:1},
+{m:[5,2,3,4,1,3,6,2,4].map(n=>({n,f:2})),o:[{n:3,f:2},{n:5,f:2},{n:4,f:2},{n:6,f:2}],a:2},
+{s:'2, 3, 5, 8, 12',o:[15,16,18,17],a:3},
+{m:grid((r,c)=>({s:(r+c)%3,f:(r+2*c)%3})),o:[{s:1,f:0},{s:1,f:1},{s:2,f:0},{s:0,f:0}],a:0},
+{s:'1, 1, 2, 3, 5, 8',o:[11,13,12,16],a:1},
+{s:'2, 6, 7, 21, 22',o:[23,44,66,25],a:2}];
+const ANA=[['Pássaro está para ninho, como abelha está para',['mel','colmeia','flor','asa'],1],['Página está para livro, como degrau está para',['corrimão','sapato','escada','elevador'],2],['Quente está para frio, como áspero está para',['liso','duro','seco','pesado'],0],['Sede está para beber, como cansaço está para',['correr','cama','trabalhar','descansar'],3],['Termômetro está para temperatura, como relógio está para',['ponteiro','tempo','pulso','parede'],1],['Garoa está para tempestade, como brisa está para',['nuvem','chuva','furacão','leque'],2],['Mapa está para cidade, como partitura está para',['música','piano','papel','cantor'],0],['Causa está para consequência, como pergunta está para',['dúvida','aluno','prova','resposta'],3]];
+
+/* ---------- missões ---------- */
+const G=[
+{id:'pad',n:'Códigos do mar',d:'Descubra o que completa cada padrão.',i:'São 10 padrões. Olhe com calma e escolha a peça que falta. Os últimos são difíceis de propósito!',svg:shp({s:2,n:3,f:2}),run:r=>choice(PAT.length,k=>{const p=PAT[k];return{h:p.s?`<p>Que número vem depois?</p><div class="seq">${p.s}, ?</div>`:`<p>Que peça completa o quadro?</p><div class="mx">${p.m.map((c,i)=>i<8?`<div role="img" aria-label="${desc(c)}">${shp(c)}</div>`:'<div>?</div>').join('')}</div>`,o:p.o.map(x=>typeof x=='number'?x:shp(x)),l:p.o.map(x=>typeof x=='number'?x:desc(x)),a:p.a}},r),f:g=>[`${g.ok} de ${g.n}`,'padrões resolvidos, com dificuldade crescente']},
+{id:'mem',n:'Bolhas que brilham',d:'Repita o caminho das bolhas.',i:'Algumas bolhas vão brilhar, uma de cada vez. Depois, toque nelas na mesma ordem. O caminho vai ficando maior.',svg:'<svg viewBox="0 0 100 100"><g stroke="#0b7285" stroke-width="5"><circle cx="35" cy="62" r="26" fill="#ffd43b"/><circle cx="72" cy="30" r="17" fill="#9adbe1"/></g></svg>',run:memo,f:g=>[g.span?`${g.span} bolhas`:'menos de 3 bolhas','maior sequência repetida na ordem certa']},
+{id:'ate',n:'Só os peixes',d:'Toque nos peixes, nunca na água-viva.',i:'Quando aparecer um PEIXE, toque o mais rápido que puder. Quando aparecer uma ÁGUA-VIVA, não toque! Dura pouco mais de um minuto.',svg:FISH,run:atten,f:g=>[`${g.om} de ${g.go} peixes perdidos`,`${g.co} de ${g.no} toques na água-viva. Tempo de resposta: mediana de ${g.rt} ms, variação (desvio-padrão) de ${g.sd} ms`]},
+{id:'pal',n:'Pontes de palavras',d:'Encontre a palavra que combina.',i:'Descubra como as duas primeiras palavras se ligam e faça a mesma ligação. Um adulto pode ler em voz alta.',svg:'<svg viewBox="0 0 100 100"><path d="M8 66V34h84v32" fill="none" stroke="#0b7285" stroke-width="7"/><path d="M8 70q42-70 84 0" fill="none" stroke="#ff7a68" stroke-width="8"/><path d="M2 72h96" stroke="#0b7285" stroke-width="9"/></svg>',run:r=>choice(ANA.length,k=>({h:`<div class="seq" style="font-size:clamp(23px,5.5vw,31px)">${ANA[k][0]}…</div>`,o:ANA[k][1],l:ANA[k][1],a:ANA[k][2],w:1}),r),f:g=>[`${g.ok} de ${g.n}`,'relações entre palavras']},
+{id:'ide',n:'Chuva de ideias',d:'Invente usos para uma coisa comum.',i:'Você vai ter 90 segundos para inventar tudo o que dá para fazer com uma caixa de papelão. Vale ideia maluca! Um adulto pode digitar para você.',svg:'<svg viewBox="0 0 100 100"><path fill="#d8a25e" d="M12 40h76v46H12z"/><path fill="#b98243" d="m12 40 16-20h22v20zM88 40 72 20H50v20z"/><path fill="#f0d19b" d="M44 40h12v20H44z"/></svg>',run:ideas,f:g=>[g.list.length==1?'1 ideia':`${g.list.length} ideias`,'em 90 segundos. O mais interessante é a variedade e a originalidade, não a quantidade']}];
+function missoes(){
+ playing=false;const n=G.filter(g=>S.g[g.id]).length;
+ $('#missoes').innerHTML=`<section class="band"><div class="in"><h1>Escolha uma missão</h1><p>${n==5?'Expedição completa! Agora é a vez dos adultos.':'Não vale nota. Faça na ordem que quiser e pare quando cansar.'}</p><div class="mis">${G.map((g,i)=>`<div>${g.svg}<div><h3>${g.n}</h3><p>${g.d}</p>${S.g[g.id]?'<small>Missão cumprida</small>':''}</div><button class="${S.g[g.id]?'':'go'}" data-g="${i}">${S.g[g.id]?'Refazer':'Jogar'}</button></div>`).join('')}</div></div></section>`;
+ $('#missoes').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>intro(G[b.dataset.g]));
+}
+function frame(h){$('#missoes').innerHTML=`<section class="band game"><div class="in"><div class="top"><span id="info" aria-live="off"></span><button class="quit">Parar</button></div><div id="stage">${h}</div></div></section>`;$('.quit').onclick=()=>{stop();stop=()=>{};missoes()};scrollTo(0,0)}
+function intro(g){frame(`<h2>${g.n}</h2><p>${g.i}</p><button class="go" id="start">Estou pronto</button>`);$('#start').onclick=()=>{playing=true;g.run(r=>{stop();stop=()=>{};playing=false;r.d=new Date().toLocaleDateString('pt-BR');S.g[g.id]=r;save();
+ frame(`<h2>Missão cumprida!</h2><p>Obrigado pela ajuda, explorador(a). Que tal beber água e esticar o corpo?</p><button class="go" id="bk">Voltar às missões</button>`);$('.quit').hidden=true;$('#bk').onclick=missoes})}}
+function choice(n,get,done){let k=0,ok=0;const draw=()=>{const q=get(k);$('#info').textContent=`${k+1} de ${n}`;$('#stage').innerHTML=q.h+`<div class="opts ${q.w?'w':''}">${q.o.map((o,i)=>`<button data-i="${i}" aria-label="${q.l[i]}">${o}</button>`).join('')}</div><p style="margin-top:18px"><button class="quit" data-i="-1">Não sei, pular</button></p>`;
+ $('#stage').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(+b.dataset.i===q.a)ok++;++k<n?draw():done({ok,n})})};draw()}
+function memo(done){
+ const pos=[[18,20],[50,13],[82,24],[30,47],[62,42],[87,58],[14,74],[46,80],[75,86]];let len=3,tri=0,span=0,seq=[],got=0,open=false,T=[];stop=()=>T.forEach(clearTimeout);
+ const at=(f,ms)=>T.push(setTimeout(f,ms));
+ $('#stage').innerHTML=`<p id="msg" aria-live="polite">Observe…</p><div class="sea">${pos.map(([x,y],i)=>`<button data-b="${i}" style="left:${x}%;top:${y}%" aria-label="Bolha ${i+1}"></button>`).join('')}</div>`;
+ const B=[...document.querySelectorAll('[data-b]')];
+ const show=()=>{open=false;got=0;$('#info').textContent=`Caminho de ${len}`;$('#msg').textContent='Observe…';seq=pos.map((_,i)=>i);for(let i=8;i>0;i--){const j=Math.random()*(i+1)|0;[seq[i],seq[j]]=[seq[j],seq[i]]}seq.length=len;
+  seq.forEach((b,i)=>{at(()=>B[b].classList.add('on'),900+i*900);at(()=>B[b].classList.remove('on'),1500+i*900)});at(()=>{open=true;$('#msg').textContent='Agora é você!'},900+len*900)};
+ const end=ok=>{open=false;$('#msg').textContent='Certo, próximo caminho';if(ok){span=len;len++;tri=0}else tri++;if(tri>1||len>9)return at(()=>done({span}),700);at(show,1000)};
+ B.forEach((b,i)=>b.onclick=()=>{if(!open)return;b.classList.add('on');at(()=>b.classList.remove('on'),200);if(seq[got]!==i)end(false);else if(++got==len)end(true)});show();
+}
+function atten(done){
+ const go=36,no=12;let L=[];for(let b=0;b<12;b++){const x=[1,1,1,0],j=Math.random()*4|0;[x[3],x[j]]=[x[j],x[3]];L.push(...x)}
+ let k=-1,t0=0,hit=false,om=0,co=0,rts=[],T=[];const at=(f,ms)=>T.push(setTimeout(f,ms));
+ $('#stage').innerHTML='<button class="tap" id="tap" aria-label="Toque quando aparecer um peixe"></button><p class="small" style="margin-top:12px">Toque na área do mar ou use a barra de espaço.</p>';const tap=$('#tap');
+ const press=()=>{if(k<0||hit||!t0)return;hit=true;const r=performance.now()-t0;if(L[k])rts.push(r);else co++;tap.style.borderColor='#fff'};
+ const key=e=>{if(e.code=='Space'){e.preventDefault();if(!e.repeat)press()}};
+ const vis=()=>{if(document.hidden){stop();frame('<h2>Missão pausada</h2><p>A tela saiu do jogo, então vamos recomeçar do início quando você quiser.</p><button class="go" id="bk">Voltar às missões</button>');$('#bk').onclick=missoes}};
+ tap.onpointerdown=e=>{e.preventDefault();press()};addEventListener('keydown',key);document.addEventListener('visibilitychange',vis);
+ stop=()=>{T.forEach(clearTimeout);removeEventListener('keydown',key);document.removeEventListener('visibilitychange',vis)};
+ const next=()=>{if(k>=0&&L[k]&&!hit)om++;if(++k>=L.length){const s=[...rts].sort((a,b)=>a-b),n=s.length,m=s.reduce((a,b)=>a+b,0)/(n||1);return done({om,co,go,no,rt:n?Math.round(n%2?s[n>>1]:(s[n/2-1]+s[n/2])/2):'—',sd:n>1?Math.round(Math.sqrt(s.reduce((a,b)=>a+(b-m)**2,0)/(n-1))):'—'})}
+  hit=false;$('#info').textContent=`Faltam ${L.length-k}`;tap.innerHTML=L[k]?FISH:JELLY;tap.style.borderColor='';t0=performance.now();at(()=>tap.innerHTML='',650);at(next,1250+Math.random()*400)};
+ tap.textContent='Preparar…';at(next,1800);
+}
+function ideas(done){
+ const list=[],end=Date.now()+90000;$('#stage').innerHTML='<h2>O que dá para fazer com uma caixa de papelão?</h2><form class="row" id="fm"><input id="idea" aria-label="Sua ideia" placeholder="Escreva uma ideia" autocomplete="off" maxlength="120"><button class="go">Adicionar</button></form><ul id="li"></ul>';
+ const inp=$('#idea');inp.focus();const add=()=>{const v=inp.value.trim();if(v&&!list.some(x=>x.toLowerCase()==v.toLowerCase())){list.push(v);const l=document.createElement('li');l.textContent=v;$('#li').prepend(l)}inp.value=''};
+ $('#fm').onsubmit=e=>{e.preventDefault();add();inp.focus()};
+ const tick=()=>{const s=Math.ceil((end-Date.now())/1000);if(s<=0){add();return done({list})}$('#info').textContent=`${s} segundos`};const iv=setInterval(tick,250);stop=()=>clearInterval(iv);tick();
+}
+
+/* ---------- relatório ---------- */
+function score(w,d){const v=d.q.map((_,i)=>S.q[w][d.id+i]).filter(x=>x!=null);if(v.length<d.q.length*.7)return{v:v.length,l:-1};const h=v.filter(x=>x>1).length,p=h/v.length;return{v:v.length,h,p,l:p>=.6?2:p>=.33?1:0}}
+const LV=['Poucos sinais','Alguns sinais','Muitos sinais'],WH={casa:'Família',escola:'Escola'},YN=['Sim','Não','Não sei'];
+function build(){
+ const R=D.map(d=>({d,casa:score('casa',d),escola:score('escola',d)}));R.forEach(r=>r.m=Math.max(r.casa.l,r.escola.l));
+ const any=R.some(r=>r.m>=0),both=R.some(r=>r.casa.l>=0&&r.escola.l>=0),by=i=>R.find(r=>r.d.id==i).m,hi=R.filter(r=>r.m==2).map(r=>r.d.n.toLowerCase()),some=R.filter(r=>r.m==1).map(r=>r.d.n.toLowerCase()),N=[];
+ const J=a=>a.length>1?a.slice(0,-1).join('; ')+' e '+a.at(-1):a[0];
+ if(any){N.push(hi.length?`Mais sinais relatados em: ${J(hi)}.`:some.length?`Alguns sinais relatados em: ${J(some)}.`:'Poucos sinais relatados nas áreas respondidas. Isso não descarta nada se a preocupação continua.');
+ if(by('ah')>0&&['at','hi','so','ap'].some(i=>by(i)>0))N.push('Há sinais de altas habilidades junto com sinais de outra área. Pergunte sobre dupla excepcionalidade: uma característica pode esconder a outra.');
+ const df=R.filter(r=>r.casa.l>=0&&r.escola.l>=0&&Math.abs(r.casa.l-r.escola.l)==2).map(r=>r.d.n.toLowerCase());if(df.length)N.push(`Família e escola veem coisas bem diferentes em: ${J(df)}. Vale conversar sobre o que muda entre os ambientes.`);
+ if(!both)N.push('Só um ambiente foi avaliado. A resposta do outro ajuda muito, porque o profissional precisa saber se os sinais aparecem em mais de um lugar.')}
+ if(S.c.vis===1||S.c.vis===2)N.push('Confira visão e audição antes ou junto da avaliação.');if(S.c.son===1)N.push('Sono ruim afeta atenção e humor. Conte isso ao pediatra.');if(S.c.mud===0)N.push('Mudanças ou perdas recentes podem explicar parte dos sinais. Mencione na consulta.');
+ return{R,any,N}}
+const ASK=['O que observamos aparece em mais de um ambiente e causa prejuízo?','Que outras explicações precisam ser descartadas?','Faz sentido investigar altas habilidades e neurodivergência juntas?','Quais avaliações você indica, e o que cada uma responde?','Que apoios a escola já pode oferecer enquanto a avaliação acontece?'];
+function text({R,N}){return['RELATÓRIO DE TRIAGEM — JAH (Jogos e Altas Habilidades)','Gerado em '+new Date().toLocaleDateString('pt-BR'),'Não é diagnóstico. Instrumento original, sem validação científica nem normas por idade.','','QUESTIONÁRIO (itens marcados "muitas vezes" ou "quase sempre")',...R.flatMap(r=>['',r.d.n,...['casa','escola'].map(w=>`  ${WH[w]}: `+(r[w].l<0?'respostas insuficientes':`${r[w].h} de ${r[w].v} (${LV[r[w].l].toLowerCase()})`)),...r.d.q.flatMap((q,i)=>{const a=S.q.casa[r.d.id+i],b=S.q.escola[r.d.id+i];return a>1||b>1?[`  - ${q} [${[a!=null&&'família: '+FREQ[a].toLowerCase(),b!=null&&'escola: '+FREQ[b].toLowerCase()].filter(Boolean).join('; ')}]`]:[]})]),'','CONTEXTO',...CTX.map(([k,q])=>`- ${q} ${S.c[k]==null?'Sem resposta':YN[S.c[k]]}`),'','MISSÕES (resultados brutos)',...G.map(g=>{const x=S.g[g.id];if(!x)return`- ${g.n}: não realizada`;const f=g.f(x);return`- ${g.n} (${x.d}): ${f[0]}; ${f[1]}${x.list?.length?'. Ideias: '+x.list.join('; '):''}`}),'','OBSERVAÇÕES',...N.map(n=>'- '+n),'','PERGUNTAS PARA A CONSULTA',...ASK.map(a=>'- '+a)].join('\n')}
+function relatorio(){
+ const b=build(),{R,any,N}=b,ng=G.filter(g=>S.g[g.id]).length;
+ $('#relatorio').innerHTML=`<section class="band"><div class="in" id="rel"><h1>Relatório de triagem</h1>
+ <p>Leve a um profissional. Estes sinais indicam o que investigar, não o que a criança tem.</p>
+ ${N.length?`<div class="note">${N.map(n=>`<p>${n}</p>`).join('')}</div>`:''}
+ <h2>O que os adultos observam</h2>
+ ${any?`<p class="small">A barra mostra quantos comportamentos foram marcados como “muitas vezes” ou “quase sempre”. As faixas (a partir de 33% e de 60%) são deste app, não de um teste validado.</p>`+R.map(r=>`<div class="dom"><h3>${r.d.n}</h3>${['casa','escola'].map(w=>{const s=r[w];return`<div class="b ${s.l==2?'hi':''}"><span>${WH[w]}</span><div><i style="width:${s.l<0?0:s.p*100}%"></i></div><b>${s.l<0?'Sem dados':LV[s.l]}</b></div>`}).join('')}${r.m>0?`<p>${r.d.t}</p>`:''}</div>`).join(''):`<p>Ainda faltam respostas. Cada área aparece aqui quando pelo menos 70% das perguntas dela forem respondidas.</p><p><button class="go" data-go="adultos">Responder às perguntas</button></p>`}
+ <h2 style="margin-top:36px">O que a criança fez</h2><p class="small">Resultados brutos, sem comparação com outras crianças. Cansaço, aparelho e humor mudam muito o desempenho. Não conclua nada só por eles.</p>
+ ${ng?`<div class="res">${G.filter(g=>S.g[g.id]).map(g=>{const f=g.f(S.g[g.id]);return`<div><h3 style="margin:0">${g.n}</h3><b>${f[0]}</b><span class="small">${f[1]}</span>${S.g[g.id].list?.length?`<p>${S.g[g.id].list.map(esc).join('; ')}</p>`:''}</div>`}).join('')}</div>`:`<p><button data-go="missoes">Ir para as missões</button></p>`}
+ <h2 style="margin-top:36px">Perguntas para a consulta</h2><ul>${ASK.map(a=>`<li>${a}</li>`).join('')}</ul>
+ <h2>Por onde começar</h2><p>Pelo SUS, a porta de entrada é a Unidade Básica de Saúde, que encaminha para especialistas. Na escola, peça uma reunião com a coordenação e pergunte pelo AEE. Leve este relatório, cadernos, boletins e exemplos concretos.</p>
+ <p><strong>Não espere a avaliação</strong> se a criança falar em se machucar, em morrer ou estiver em sofrimento intenso: procure uma UPA, ligue 192 (SAMU) ou converse com o CVV no 188.</p>
+ <p class="small">Referências de base: <a href="https://www.cdc.gov/adhd/diagnosis/index.html">CDC, critérios do DSM-5 para TDAH</a> e <a href="https://www.gov.br/conitec/pt-br/midias/protocolos/resumidos/20221228_PCDT_Resumido_TDAH_final.pdf">Ministério da Saúde, protocolo de TDAH</a>.</p>
+ <div class="row"><button class="go" id="cp">Copiar relatório</button><button id="del">Apagar tudo</button><span role="status" id="ms"></span></div><textarea id="tx" readonly hidden aria-label="Texto do relatório"></textarea></div></section>`;
+ $('#cp').onclick=async()=>{const t=text(b);try{await navigator.clipboard.writeText(t);$('#ms').textContent='Copiado. Cole em uma mensagem ou documento.'}catch(e){const x=$('#tx');x.hidden=false;x.value=t;x.focus();x.select();$('#ms').textContent='Selecione e copie o texto abaixo.'}};
+ let arm=false;$('#del').onclick=()=>{if(!arm){arm=true;$('#del').textContent='Toque de novo para apagar';return}S=blank();save();relatorio();scrollTo(0,0)};
+}
+
+/* ---------- navegação ---------- */
+const V={inicio(){const n=G.filter(g=>S.g[g.id]).length,t=D.reduce((s,d)=>s+d.q.length,0),c=w=>Object.keys(S.q[w]).length;$('#st1').textContent=`${n} de 5 missões feitas`;$('#st2').textContent=`Família: ${c('casa')} de ${t}. Escola: ${c('escola')} de ${t}`;$('#st3').textContent=n||c('casa')||c('escola')?'Já tem informações para ver':'Ainda sem respostas'},missoes,adultos,relatorio};
+const go=h=>{location.hash==='#'+h?route():location.hash=h};
+function route(){const h=V[location.hash.slice(1)]?location.hash.slice(1):'inicio';stop();stop=()=>{};for(const k in V)$('#'+k).hidden=k!==h;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));V[h]();scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+addEventListener('hashchange',route);
+const start=d=>{let s=d?.S;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(s?.q?.casa&&s.q.escola&&s.g)S={...blank(),...s};save();route()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script></body></html>
