@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # Instala ou atualiza o JAH (Jogos e Altas Habilidades) numa VPS Ubuntu/Debian, atrás de proxy reverso com HTTPS.
 # Mesmo modelo do APPET. Uso (root ou sudo), na pasta do app (/opt/jah):
-#   bash deploy/vps-preparar.sh --dominio jah.m3d.pro [--email voce@exemplo.com] [--porta 3200]
+#   bash deploy/vps-preparar.sh --dominio jah.m3d.pro [--email voce@exemplo.com] [--porta 3200] [--env-comum /tmp/m3d-comum.env]
 # É o que o GitHub Actions roda a cada push na main. Pode rodar quantas vezes quiser:
-#   1. escolhe uma porta livre acima de 1000 (só na 1ª vez; fica gravada em jah.env) e prende o app em 127.0.0.1;
-#   2. (re)inicia o serviço systemd "jah" (página estática servida por python3);
-#   3. configura o proxy reverso do domínio (nginx existente, Caddy existente ou instala nginx) e o HTTPS;
-#   4. confere se o app responde pela porta local e pelo domínio.
+#   1. instala Node.js 20 se faltar;
+#   2. escolhe uma porta livre acima de 1000 (só na 1ª vez; fica gravada em jah.env) e prende o app em 127.0.0.1;
+#   3. usa a IA igual à do APPET: credenciais comuns em /etc/m3d/comum.env (m3d-env) e, se faltar alguma,
+#      copia as chaves de IA de /opt/appet/server/.env para o jah.env (só as de IA, sem sobrescrever);
+#   4. (re)inicia o serviço systemd "jah";
+#   5. configura o proxy reverso do domínio (nginx existente, Caddy existente ou instala nginx) e o HTTPS;
+#   6. confere se o app responde pela porta local e pelo domínio.
 set -euo pipefail
 if [ "$(id -u)" -ne 0 ]; then exec sudo -E bash "$0" "$@"; fi
 cd "$(dirname "$0")/.."
@@ -14,13 +17,14 @@ APP_DIR="$(pwd)"
 APP_USER="jah"
 SVC="jah"
 
-DOMINIO=""; EMAIL=""; PORTA_PEDIDA=""
+DOMINIO=""; EMAIL=""; PORTA_PEDIDA=""; ENV_COMUM=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --dominio) DOMINIO="${2:-}"; shift 2 ;;
     --email) EMAIL="${2:-}"; shift 2 ;;
     --porta) PORTA_PEDIDA="${2:-}"; shift 2 ;;
-    -h|--help) sed -n '2,9p' "$0"; exit 0 ;;
+    --env-comum) ENV_COMUM="${2:-}"; shift 2 ;;
+    -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
     *) echo "Opção desconhecida: $1" >&2; exit 2 ;;
   esac
 done
@@ -34,7 +38,7 @@ titulo(){ printf '\n\033[1m== %s ==\033[0m\n' "$*"; }
 export DEBIAN_FRONTEND=noninteractive
 apt_instalar(){ command -v apt-get >/dev/null 2>&1 || { erro "Sem apt-get: instale manualmente: $*"; return 1; }; apt-get update -qq >/dev/null; apt-get install -y -qq "$@" >/dev/null; }
 
-[ -f "$APP_DIR/public/index.html" ] || { erro "Falta $APP_DIR/public/index.html"; exit 1; }
+[ -f "$APP_DIR/public/index.html" ] && [ -f "$APP_DIR/server/src/server.js" ] || { erro "Faltam public/index.html ou server/ em $APP_DIR"; exit 1; }
 
 # ---------- 0) DNS ----------
 titulo "DNS de $DOMINIO"
@@ -46,11 +50,13 @@ if [ -z "$IP_DNS" ]; then av "$DOMINIO ainda não resolve. Crie um registro A: $
 elif [ "$IP_DNS" != "$IP_VPS" ]; then av "$DOMINIO aponta para $IP_DNS, mas esta VPS é $IP_VPS (Cloudflare com proxy laranja também causa isso)."
 else DNS_OK=1; ok "$DOMINIO -> $IP_VPS"; fi
 
-# ---------- 1) dependências e usuário ----------
-titulo "Dependências"
+# ---------- 1) Node.js e usuário ----------
+titulo "Node.js"
 command -v ss >/dev/null 2>&1 || apt_instalar iproute2
-command -v python3 >/dev/null 2>&1 || apt_instalar python3
-ok "$(python3 --version)"
+if ! command -v node >/dev/null 2>&1 || [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 20 ]; then
+  av "Instalando Node.js 20…"; curl -fsSL https://deb.nodesource.com/setup_20.x | bash - >/dev/null; apt_instalar nodejs
+fi
+ok "Node $(node -v)"
 id "$APP_USER" >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin "$APP_USER"
 
 # ---------- 2) porta (só escolhe na primeira vez) ----------
@@ -69,11 +75,35 @@ if [ -z "$(lerenv PORT)" ]; then
   else gravar PORT "$(livre_a_partir 3200)"; fi
 fi
 PORTA="$(lerenv PORT)"
+gravar HOST "127.0.0.1"
+gravar PUBLIC_URL "$URL"
+# o JAH recebe dados de crianças: sem o provedor de IA anônimo e gratuito (Pollinations sem chave)
+grep -qE '^AI_POLLINATIONS_ANON=' "$ENVC" || echo "AI_POLLINATIONS_ANON=false" >> "$ENVC"
+chmod 600 "$ENVC"
 ok "Porta interna: $PORTA (somente 127.0.0.1)"
+
+# ---------- IA igual à do APPET ----------
+titulo "IA (mesmas chaves do APPET)"
+install -m 755 "$APP_DIR/deploy/m3d-env.sh" /usr/local/bin/m3d-env
+if [ -n "$ENV_COMUM" ] && [ -f "$ENV_COMUM" ]; then /usr/local/bin/m3d-env carregar "$ENV_COMUM" >/dev/null && ok "Credenciais comuns atualizadas (segredo M3D_ENV_COMUM)"; rm -f "$ENV_COMUM"; fi
+CHAVES_IA="ANTHROPIC_API_KEY ANTHROPIC_MODEL CLAUDE_MODEL GEMINI_API_KEY GOOGLE_API_KEY GEMINI_MODEL GEMINI_FALLBACK_MODELS OPENAI_API_KEY OPENAI_BASE_URL OPENAI_MODEL OPENAI_ALT_API_KEY OPENAI_ALT_BASE_URL OPENAI_ALT_MODEL POLLINATIONS_API_KEY POLLINATIONS_BASE_URL POLLINATIONS_MODEL AI_ORDER AI_PROVIDER_ORDER AI_TIMEOUT_MS"
+APPET_ENV="${APPET_ENV:-/opt/appet/server/.env}"
+copiadas=0
+if [ -f "$APPET_ENV" ]; then
+  for k in $CHAVES_IA; do
+    v="$( { grep -E "^$k=" "$APPET_ENV" || true; } | tail -1 | cut -d= -f2- | tr -d '\r')"
+    if [ -n "$v" ] && [ -z "$(lerenv "$k")" ]; then printf '%s=%s\n' "$k" "$v" >> "$ENVC"; copiadas=$((copiadas+1)); fi
+  done
+fi
+chmod 600 "$ENVC"
+NCOMUM="$( { grep -cE '^(ANTHROPIC|GEMINI|GOOGLE|OPENAI|POLLINATIONS)_[A-Z_]*=.' /etc/m3d/comum.env 2>/dev/null || true; } )"
+ok "Comuns de IA em /etc/m3d/comum.env: ${NCOMUM:-0} (prevalecem) · copiadas do APPET para jah.env: $copiadas"
+[ "${NCOMUM:-0}" -gt 0 ] || [ -n "$(lerenv ANTHROPIC_API_KEY)$(lerenv GEMINI_API_KEY)$(lerenv OPENAI_API_KEY)$(lerenv POLLINATIONS_API_KEY)" ] \
+  || av "Nenhuma chave de IA encontrada: o botão de explicação fica escondido. Configure com: m3d-env definir ANTHROPIC_API_KEY && m3d-env aplicar"
 
 # ---------- 3) serviço ----------
 titulo "Serviço"
-chown -R root:root "$APP_DIR"; chmod -R a+rX "$APP_DIR/public"; chmod 644 "$ENVC"
+chown -R root:root "$APP_DIR"; chmod -R a+rX "$APP_DIR/public" "$APP_DIR/server"; chmod 600 "$ENVC"
 sed -e "s#__DIR__#$APP_DIR#g" -e "s#__USER__#$APP_USER#g" "$APP_DIR/deploy/jah.service" > /etc/systemd/system/$SVC.service
 systemctl daemon-reload
 systemctl enable $SVC >/dev/null 2>&1
@@ -180,6 +210,8 @@ titulo "Conferência"
 falhou=0
 for i in $(seq 1 15); do curl -fsS --max-time 3 "http://127.0.0.1:$PORTA/" >/dev/null 2>&1 && break; sleep 1; done
 curl -fsS --max-time 10 "http://127.0.0.1:$PORTA/" | grep -q "Jogos e Altas Habilidades" && ok "app responde em 127.0.0.1:$PORTA" || { erro "app não responde em 127.0.0.1:$PORTA"; falhou=1; }
+SAUDE="$(curl -fsS --max-time 10 "http://127.0.0.1:$PORTA/api/health" 2>/dev/null || true)"
+case "$SAUDE" in *'"ia":true'*) ok "IA disponível ($(journalctl -u $SVC -n 20 --no-pager 2>/dev/null | grep -o 'IA: .*' | tail -1))";; *) av "IA não configurada: o app funciona, sem o botão de explicação.";; esac
 if curl -fsS --max-time 15 "$URL/" >/dev/null 2>&1; then ok "$URL no ar"
 elif curl -fsS --max-time 15 -H "Host: $DOMINIO" "http://127.0.0.1/" >/dev/null 2>&1; then av "O proxy funciona, mas $URL ainda não abre de fora (DNS/HTTPS)."
 else av "$URL ainda não responde."; fi

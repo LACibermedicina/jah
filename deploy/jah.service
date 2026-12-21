@@ -1,12 +1,15 @@
 [Unit]
-Description=JAH - Jogos e Altas Habilidades (pagina estatica)
+Description=JAH - Jogos e Altas Habilidades (Node.js)
 After=network.target
 
 [Service]
 Type=simple
 User=__USER__
+WorkingDirectory=__DIR__/server
 EnvironmentFile=__DIR__/jah.env
-ExecStart=/usr/bin/python3 -m http.server ${PORT} --bind 127.0.0.1 --directory __DIR__/public
+# credenciais comuns a todos os apps m3d.pro (m3d-env); carregadas por último, prevalecem
+EnvironmentFile=-/etc/m3d/comum.env
+ExecStart=/usr/bin/env node src/server.js
 Restart=always
 RestartSec=3
 NoNewPrivileges=true

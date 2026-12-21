@@ -1,0 +1,9 @@
+{
+  "name": "jah",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "JAH — Jogos e Altas Habilidades: página + explicação do relatório por IA",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node src/server.js" }
+}
