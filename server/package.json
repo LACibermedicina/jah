@@ -3,7 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "JAH — Jogos e Altas Habilidades: página + explicação do relatório por IA",
-  "engines": { "node": ">=20" },
-  "scripts": { "start": "node src/server.js" }
+  "description": "JAH — Jogos e Altas Habilidades: página, conta única m3d.pro, crianças e explicação por IA",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.14"
+  }
 }

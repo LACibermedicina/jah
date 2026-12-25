@@ -101,9 +101,26 @@ ok "Comuns de IA em /etc/m3d/comum.env: ${NCOMUM:-0} (prevalecem) · copiadas do
 [ "${NCOMUM:-0}" -gt 0 ] || [ -n "$(lerenv ANTHROPIC_API_KEY)$(lerenv GEMINI_API_KEY)$(lerenv OPENAI_API_KEY)$(lerenv POLLINATIONS_API_KEY)" ] \
   || av "Nenhuma chave de IA encontrada: o botão de explicação fica escondido. Configure com: m3d-env definir ANTHROPIC_API_KEY && m3d-env aplicar"
 
-# ---------- 3) serviço ----------
+# ---------- conta única m3d.pro ----------
+titulo "Conta única m3d.pro"
+install -m 755 "$APP_DIR/deploy/m3d-conta.sh" /usr/local/bin/m3d-conta
+mkdir -p /etc/m3d; chmod 755 /etc/m3d
+CONTA_ENV=/etc/m3d/conta.env
+touch "$CONTA_ENV"; chmod 600 "$CONTA_ENV"
+if ! grep -qE '^M3D_SSO_SECRET=.{32,}' "$CONTA_ENV"; then
+  sed -i '/^M3D_SSO_SECRET=/d' "$CONTA_ENV"; echo "M3D_SSO_SECRET=$(head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 64)" >> "$CONTA_ENV"
+  ok "Segredo da sessão criado (o mesmo deve ir para os outros apps que usarem a conta única)"
+fi
+BASE="$(echo "$DOMINIO" | awk -F. 'NF>=2{print "."$(NF-1)"."$NF}')"
+grep -qE '^COOKIE_DOMAIN=' "$CONTA_ENV" || echo "COOKIE_DOMAIN=$BASE" >> "$CONTA_ENV"
+for k in GOOGLE MICROSOFT; do grep -qE "^${k}_CLIENT_ID=." "$CONTA_ENV" && ok "Entrar com ${k,,}: configurado" || av "Entrar com ${k,,}: falta configurar (m3d-conta ajuda ${k,,})"; done
+
+# ---------- 3) dependências e serviço ----------
 titulo "Serviço"
 chown -R root:root "$APP_DIR"; chmod -R a+rX "$APP_DIR/public" "$APP_DIR/server"; chmod 600 "$ENVC"
+( cd "$APP_DIR/server" && npm install --omit=dev --no-audit --no-fund --ignore-scripts --loglevel=error >/dev/null ) && ok "Dependências instaladas" || { erro "npm install falhou"; exit 1; }
+chmod -R a+rX "$APP_DIR/server/node_modules"
+mkdir -p "$APP_DIR/server/data"; chown -R "$APP_USER:$APP_USER" "$APP_DIR/server/data"; chmod 700 "$APP_DIR/server/data"
 sed -e "s#__DIR__#$APP_DIR#g" -e "s#__USER__#$APP_USER#g" "$APP_DIR/deploy/jah.service" > /etc/systemd/system/$SVC.service
 systemctl daemon-reload
 systemctl enable $SVC >/dev/null 2>&1
@@ -188,6 +205,13 @@ else
 fi
 if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q "Status: active"; then ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null; ok "Firewall (ufw): 80 e 443 liberadas"; fi
 
+# backup diário dos dados das crianças: 14 dias, fora da pasta do app
+cat > /etc/cron.d/jah-backup <<CR
+30 3 * * * root mkdir -p -m 700 /opt/jah-backups && [ -f $APP_DIR/server/data/jah.json ] && cp $APP_DIR/server/data/jah.json /opt/jah-backups/jah-\$(date +\%F).json && chmod 600 /opt/jah-backups/*.json && find /opt/jah-backups -name 'jah-*.json' -mtime +14 -delete
+CR
+chmod 644 /etc/cron.d/jah-backup
+ok "Backup diário às 03:30 em /opt/jah-backups (14 dias)"
+
 # Marco Civil (art. 15): registros de acesso por 6 meses
 cat > /etc/logrotate.d/jah <<'LR'
 /var/log/nginx/jah.access.log {
@@ -211,6 +235,8 @@ falhou=0
 for i in $(seq 1 15); do curl -fsS --max-time 3 "http://127.0.0.1:$PORTA/" >/dev/null 2>&1 && break; sleep 1; done
 curl -fsS --max-time 10 "http://127.0.0.1:$PORTA/" | grep -q "Jogos e Altas Habilidades" && ok "app responde em 127.0.0.1:$PORTA" || { erro "app não responde em 127.0.0.1:$PORTA"; falhou=1; }
 SAUDE="$(curl -fsS --max-time 10 "http://127.0.0.1:$PORTA/api/health" 2>/dev/null || true)"
+PROV="$(curl -fsS --max-time 10 "http://127.0.0.1:$PORTA/api/auth/provedores" 2>/dev/null || true)"
+ok "Formas de entrar: ${PROV:-?}"
 case "$SAUDE" in *'"ia":true'*) ok "IA disponível ($(journalctl -u $SVC -n 20 --no-pager 2>/dev/null | grep -o 'IA: .*' | tail -1))";; *) av "IA não configurada: o app funciona, sem o botão de explicação.";; esac
 if curl -fsS --max-time 15 "$URL/" >/dev/null 2>&1; then ok "$URL no ar"
 elif curl -fsS --max-time 15 -H "Host: $DOMINIO" "http://127.0.0.1/" >/dev/null 2>&1; then av "O proxy funciona, mas $URL ainda não abre de fora (DNS/HTTPS)."

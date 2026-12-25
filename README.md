@@ -13,6 +13,22 @@ O JAH desliga o provedor anônimo e gratuito (`AI_POLLINATIONS_ANON=false`) porq
 
 Endereço: **https://jah.m3d.pro**
 
+## Conta única m3d.pro
+
+Entrar por **código no e-mail** (SMTP comum de `/etc/m3d/comum.env`), **Google** ou **Microsoft**. Cada conta guarda várias crianças (apelido, ano, respostas) em `server/data/jah.json`, com backup diário em `/opt/jah-backups` (14 dias).
+
+A sessão é um cookie assinado no domínio `.m3d.pro`, válido em todos os apps que tiverem o mesmo `M3D_SSO_SECRET` em `/etc/m3d/conta.env` (o instalador cria). Formato, para outros apps lerem: `v1.<base64url(JSON)>.<base64url(HMAC-SHA256 de "v1.<base64url(JSON)>")>`, com `JSON = {t:"conta", e:email, n:nome, iat, exp}` e nome do cookie `m3d_conta`. Os dados das crianças ficam só no JAH.
+
+Para ligar Google e Microsoft, na VPS:
+
+```bash
+m3d-conta ajuda google        # passo a passo no Google Cloud
+m3d-conta ajuda microsoft     # passo a passo no Microsoft Entra
+m3d-conta                     # o que já está configurado
+```
+
+Política de privacidade: [`public/privacidade.html`](public/privacidade.html).
+
 ## Instalar na VPS (uma linha)
 
 No terminal da VPS, como root:

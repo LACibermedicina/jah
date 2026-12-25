@@ -23,8 +23,11 @@ button.go{background:var(--sun);border-color:var(--sun);color:#1c2f33}button:dis
 nav{background:var(--deep);padding:8px max(5vw,16px)}nav div{max-width:1000px;margin:auto;display:flex;gap:4px}
 nav a{flex:1;color:#fff;text-decoration:none;font-weight:700;font-size:15px;text-align:center;padding:11px 4px;border-radius:10px}
 nav a[aria-current]{background:#fff;color:#07505f}nav a:focus-visible{outline-color:#ffd43b}
+@media(max-width:430px){nav a{font-size:14px;padding-inline:2px}}
+#cri{background:var(--soft);padding:8px max(5vw,16px);font-size:15px}#cri div{max-width:1000px;margin:auto;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}#cri a{font-weight:700;color:var(--ink)}#criSync{color:var(--mut);margin-left:auto}
 </style>
-<nav id="nav" aria-label="Seções"><div><a href="#inicio">Início</a><a href="#missoes">Missões</a><a href="#adultos">Adultos</a><a href="#relatorio">Relatório</a></div></nav>
+<nav id="nav" aria-label="Seções"><div><a href="#inicio">Início</a><a href="#missoes">Missões</a><a href="#adultos">Adultos</a><a href="#relatorio">Relatório</a><a href="#conta" id="navConta" hidden>Entrar</a></div></nav>
+<div id="cri" hidden><div><span>Criança: <b id="criNome"></b></span><a href="#conta">Trocar</a><span id="criSync" role="status"></span></div></div>
 
 <main id="inicio">
 <style>
@@ -91,12 +94,33 @@ textarea{width:100%;height:220px;font:15px/1.4 Nunito,sans-serif;padding:12px;bo
 </style>
 <main id="relatorio" hidden></main>
 
+<style>
+.login{max-width:440px;margin:auto}.login h1{text-align:center}.login>p{text-align:center;margin-inline:auto}
+.prov{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:56px;margin:0 0 12px;border:1.5px solid var(--ink);border-radius:12px;background:var(--bg);color:var(--ink);text-decoration:none;font-weight:600;font-size:18px}.prov svg{width:24px;height:24px;flex:none}
+.ou{display:flex;align-items:center;gap:16px;margin:22px 0;color:var(--mut);font-size:15px}.ou::before,.ou::after{content:"";flex:1;border-top:1px solid var(--line)}
+.login input,.cad input,.cad select{width:100%;font:17px Nunito,sans-serif;min-height:54px;padding:12px 16px;border:1.5px solid var(--ink);border-radius:12px;background:var(--soft);color:var(--ink);margin-bottom:12px}
+.login .go,.cad .go{width:100%;min-height:54px;font-size:18px}.login .cod{letter-spacing:.4em;text-align:center;font-size:24px}
+.err{color:var(--coral);font-weight:700}
+.kids{border-top:2px solid var(--line);margin:8px 0 28px}.kids>div{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 0;border-bottom:2px solid var(--line)}.kids>div>span{flex:1 1 180px}.kids b{display:block;font-size:19px}
+.cad{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:0 10px;max-width:560px}.cad .go,.cad p{grid-column:1/-1}
+.box{background:var(--soft);padding:18px 20px;border-radius:16px;margin:0 0 24px}.ok{display:flex;gap:12px;align-items:flex-start;margin:14px 0 18px;cursor:pointer}.ok input{width:26px;height:26px;flex:none;margin:2px 0 0}
+@media(max-width:480px){.cad{grid-template-columns:1fr}}
+</style>
+<main id="conta" hidden></main>
+
 <script>
 {
 const $=(s,e=document)=>e.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const KEY='mente-curiosa-1',blank=()=>({g:{},q:{casa:{},escola:{}},c:{},who:'casa',part:0});
 let S=blank(),stop=()=>{},playing=false;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.claude?.hot?.snapshot?.(()=>({S}))};
+let SRV=false,PROV={},CONTA=null,LISTA=[],CRI=null,tSync=0,ERR='',passo=1,emailDigitado='',importar=false;
+const CKEY='jah-crianca',lset=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}},lget=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const api=(u,o={})=>fetch(u,{credentials:'same-origin',...o,headers:{'x-jah':'1',...(o.body?{'content-type':'application/json'}:{})}}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.erro||'Sem conexão com o servidor.'),{status:r.status});return d});
+const temLocal=()=>[S.g,S.q.casa,S.q.escola,S.c].some(o=>Object.keys(o).length);
+const sinal=t=>{const e=$('#criSync');if(e)e.textContent=t};
+function sync(sair){tSync=0;if(!CRI)return;const id=CRI;fetch('/api/criancas/'+id,{method:'PUT',keepalive:!!sair,credentials:'same-origin',headers:{'x-jah':'1','content-type':'application/json'},body:JSON.stringify({estado:S})}).then(r=>{if(!r.ok)throw 0;if(CRI===id)sinal('Salvo na conta')}).catch(()=>sinal('Sem conexão: salvo só neste aparelho'))}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.claude?.hot?.snapshot?.(()=>({S}));if(CRI){sinal('Salvando…');clearTimeout(tSync);tSync=setTimeout(sync,1200)}};
+addEventListener('visibilitychange',()=>{if(document.hidden&&tSync){clearTimeout(tSync);sync(true)}});
 
 /* ---------- questionário ---------- */
 const FREQ=['Nunca','Às vezes','Muitas vezes','Quase sempre'];
@@ -216,10 +240,10 @@ function build(){
  return{R,any,N}}
 let IA=false,IAtx='';const fmt=t=>t.replace(/[*#_`]+/g,'').split(/\n\s*\n|\n(?=[-•])/).map(x=>x.trim()).filter(Boolean).map(x=>`<p>${esc(x).replace(/\n/g,'<br>')}</p>`).join('');
 const ASK=['O que observamos aparece em mais de um ambiente e causa prejuízo?','Que outras explicações precisam ser descartadas?','Faz sentido investigar altas habilidades e neurodivergência juntas?','Quais avaliações você indica, e o que cada uma responde?','Que apoios a escola já pode oferecer enquanto a avaliação acontece?'];
-function text({R,N},semIA){return['RELATÓRIO DE TRIAGEM — JAH (Jogos e Altas Habilidades)','Gerado em '+new Date().toLocaleDateString('pt-BR'),'Não é diagnóstico. Instrumento original, sem validação científica nem normas por idade.','','QUESTIONÁRIO (itens marcados "muitas vezes" ou "quase sempre")',...R.flatMap(r=>['',r.d.n,...['casa','escola'].map(w=>`  ${WH[w]}: `+(r[w].l<0?'respostas insuficientes':`${r[w].h} de ${r[w].v} (${LV[r[w].l].toLowerCase()})`)),...r.d.q.flatMap((q,i)=>{const a=S.q.casa[r.d.id+i],b=S.q.escola[r.d.id+i];return a>1||b>1?[`  - ${q} [${[a!=null&&'família: '+FREQ[a].toLowerCase(),b!=null&&'escola: '+FREQ[b].toLowerCase()].filter(Boolean).join('; ')}]`]:[]})]),'','CONTEXTO',...CTX.map(([k,q])=>`- ${q} ${S.c[k]==null?'Sem resposta':YN[S.c[k]]}`),'','MISSÕES (resultados brutos)',...G.map(g=>{const x=S.g[g.id];if(!x)return`- ${g.n}: não realizada`;const f=g.f(x);return`- ${g.n} (${x.d}): ${f[0]}; ${f[1]}${x.list?.length?'. Ideias: '+x.list.join('; '):''}`}),'','OBSERVAÇÕES',...N.map(n=>'- '+n),'','PERGUNTAS PARA A CONSULTA',...ASK.map(a=>'- '+a),...(IAtx&&!semIA?['','EXPLICAÇÃO GERADA POR IA (pode conter erros; não é diagnóstico)',IAtx]:[])].join('\n')}
+function text({R,N},semIA){return['RELATÓRIO DE TRIAGEM — JAH (Jogos e Altas Habilidades)','Gerado em '+new Date().toLocaleDateString('pt-BR'),...(CRI&&!semIA?['Criança: '+nomeCri()]:[]),'Não é diagnóstico. Instrumento original, sem validação científica nem normas por idade.','','QUESTIONÁRIO (itens marcados "muitas vezes" ou "quase sempre")',...R.flatMap(r=>['',r.d.n,...['casa','escola'].map(w=>`  ${WH[w]}: `+(r[w].l<0?'respostas insuficientes':`${r[w].h} de ${r[w].v} (${LV[r[w].l].toLowerCase()})`)),...r.d.q.flatMap((q,i)=>{const a=S.q.casa[r.d.id+i],b=S.q.escola[r.d.id+i];return a>1||b>1?[`  - ${q} [${[a!=null&&'família: '+FREQ[a].toLowerCase(),b!=null&&'escola: '+FREQ[b].toLowerCase()].filter(Boolean).join('; ')}]`]:[]})]),'','CONTEXTO',...CTX.map(([k,q])=>`- ${q} ${S.c[k]==null?'Sem resposta':YN[S.c[k]]}`),'','MISSÕES (resultados brutos)',...G.map(g=>{const x=S.g[g.id];if(!x)return`- ${g.n}: não realizada`;const f=g.f(x);return`- ${g.n} (${x.d}): ${f[0]}; ${f[1]}${x.list?.length?'. Ideias: '+x.list.join('; '):''}`}),'','OBSERVAÇÕES',...N.map(n=>'- '+n),'','PERGUNTAS PARA A CONSULTA',...ASK.map(a=>'- '+a),...(IAtx&&!semIA?['','EXPLICAÇÃO GERADA POR IA (pode conter erros; não é diagnóstico)',IAtx]:[])].join('\n')}
 function relatorio(){
  const b=build(),{R,any,N}=b,ng=G.filter(g=>S.g[g.id]).length;
- $('#relatorio').innerHTML=`<section class="band"><div class="in" id="rel"><h1>Relatório de triagem</h1>
+ $('#relatorio').innerHTML=`<section class="band"><div class="in" id="rel"><h1>Relatório de triagem${CRI&&nomeCri()?': '+esc(nomeCri()):''}</h1>
  <p>Leve a um profissional. Estes sinais indicam o que investigar, não o que a criança tem.</p>
  ${N.length?`<div class="note">${N.map(n=>`<p>${n}</p>`).join('')}</div>`:''}
  ${IA&&(any||ng)?`<div id="iaBox" style="margin-bottom:28px"><h2>Explicação em linguagem simples</h2><p class="small">Envia este relatório, que não tem o nome da criança, ao serviço de inteligência artificial da M3D.pro, que devolve uma explicação. Nada fica guardado no servidor. A IA também erra e não faz diagnóstico.</p><button class="go" id="iaBtn">${IAtx?'Explicar de novo':'Explicar com IA'}</button><div id="iaOut" aria-live="polite">${IAtx?fmt(IAtx):''}</div></div>`:''}
@@ -232,18 +256,87 @@ function relatorio(){
  <p><strong>Não espere a avaliação</strong> se a criança falar em se machucar, em morrer ou estiver em sofrimento intenso: procure uma UPA, ligue 192 (SAMU) ou converse com o CVV no 188.</p>
  <p class="small">Referências de base: <a href="https://www.cdc.gov/adhd/diagnosis/index.html">CDC, critérios do DSM-5 para TDAH</a> e <a href="https://www.gov.br/conitec/pt-br/midias/protocolos/resumidos/20221228_PCDT_Resumido_TDAH_final.pdf">Ministério da Saúde, protocolo de TDAH</a>.</p>
  <div class="row"><button class="go" id="cp">Copiar relatório</button><button id="del">Apagar tudo</button><span role="status" id="ms"></span></div><textarea id="tx" readonly hidden aria-label="Texto do relatório"></textarea></div></section>`;
- const ib=$('#iaBtn');if(ib)ib.onclick=async()=>{ib.disabled=true;ib.textContent='Pensando… pode levar até um minuto';const o=$('#iaOut');try{const r=await fetch('/api/explicar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({relatorio:text(b,1)})}),d=await r.json().catch(()=>({}));if(!r.ok||!d.texto)throw new Error(d.erro||'A IA não respondeu agora.');IAtx=d.texto;o.innerHTML=fmt(IAtx)}catch(e){o.innerHTML=`<p>${esc(e.message||'Sem conexão com o servidor.')}</p>`}ib.disabled=false;ib.textContent=IAtx?'Explicar de novo':'Explicar com IA'};
+ const ib=$('#iaBtn');if(ib)ib.onclick=async()=>{ib.disabled=true;ib.textContent='Pensando… pode levar até um minuto';const o=$('#iaOut');try{const r=await fetch('/api/explicar',{method:'POST',headers:{'content-type':'application/json','x-jah':'1'},body:JSON.stringify({relatorio:text(b,1)})}),d=await r.json().catch(()=>({}));if(!r.ok||!d.texto)throw new Error(d.erro||'A IA não respondeu agora.');IAtx=d.texto;o.innerHTML=fmt(IAtx)}catch(e){o.innerHTML=`<p>${esc(e.message||'Sem conexão com o servidor.')}</p>`}ib.disabled=false;ib.textContent=IAtx?'Explicar de novo':'Explicar com IA'};
  $('#cp').onclick=async()=>{const t=text(b);try{await navigator.clipboard.writeText(t);$('#ms').textContent='Copiado. Cole em uma mensagem ou documento.'}catch(e){const x=$('#tx');x.hidden=false;x.value=t;x.focus();x.select();$('#ms').textContent='Selecione e copie o texto abaixo.'}};
  let arm=false;$('#del').onclick=()=>{if(!arm){arm=true;$('#del').textContent='Toque de novo para apagar';return}S=blank();IAtx='';save();relatorio();scrollTo(0,0)};
 }
 
+
+/* ---------- conta m3d.pro e crianças ---------- */
+const G_SVG='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+const M_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f25022" d="M1 1h10.5v10.5H1z"/><path fill="#7fba00" d="M12.5 1H23v10.5H12.5z"/><path fill="#00a4ef" d="M1 12.5h10.5V23H1z"/><path fill="#ffb900" d="M12.5 12.5H23V23H12.5z"/></svg>';
+const nomeCri=()=>LISTA.find(c=>c.id===CRI)?.apelido||'';
+const quando=d=>new Date(d).toLocaleDateString('pt-BR',{day:'numeric',month:'short',year:'numeric'});
+function marca(){$('#navConta').hidden=!SRV;$('#navConta').textContent=CONTA?'Conta':'Entrar';$('#cri').hidden=!CRI;$('#criNome').textContent=nomeCri()}
+async function carregarLista(){LISTA=await api('/api/criancas')}
+async function abrir(id,quieto){
+ if(tSync){clearTimeout(tSync);sync()}
+ const c=await api('/api/criancas/'+id);CRI=id;lset(CKEY,id);
+ S=c.estado?.q?.casa?{...blank(),...c.estado,who:'casa',part:0}:blank();IAtx='';importar=false;
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}marca();sinal('Salvo na conta');if(!quieto)go('inicio')}
+function fechar(){CRI=null;lset(CKEY,null);S=blank();IAtx='';try{localStorage.removeItem(KEY)}catch(e){}marca()}
+async function conectar(){
+ try{PROV=await api('/api/auth/provedores');SRV=true}catch(e){return}
+ try{CONTA=await api('/api/eu')}catch(e){CONTA=null}
+ if(CONTA?.aceite){
+  try{await carregarLista()}catch(e){}
+  const s=lget(CKEY);
+  if(s&&LISTA.some(c=>c.id===s)){try{await abrir(s,true)}catch(e){}}
+  else{if(s)fechar();if(!location.hash.startsWith('#conta'))go('conta')}
+ }else if(CONTA&&!location.hash.startsWith('#conta'))go('conta');
+ marca();route();
+}
+async function sair(){try{await api('/api/auth/sair',{method:'POST'})}catch(e){}CONTA=null;LISTA=[];fechar();passo=1;conta()}
+function conta(){
+ const el=$('#conta');let h='';
+ if(!SRV)h='<div class="login"><h1>Entrar</h1><p>A conta só funciona no endereço do app, jah.m3d.pro.</p></div>';
+ else if(!CONTA){
+  const soc=(PROV.google?`<a class="prov" href="/api/auth/google">${G_SVG}Continuar com Google</a>`:'')+(PROV.microsoft?`<a class="prov" href="/api/auth/microsoft">${M_SVG}Continuar com Microsoft</a>`:'');
+  h=`<div class="login"><h1>Entrar</h1><p>Com a conta m3d.pro você guarda as respostas de várias crianças e abre em qualquer aparelho. A mesma conta vale para os outros apps m3d.pro.</p>
+  ${ERR?`<p class="err" role="alert">${esc(ERR)}</p>`:''}${soc}${soc&&PROV.email?'<div class="ou">ou</div>':''}
+  ${PROV.email?(passo==1?`<form id="fE"><input id="em" type="email" autocomplete="email" inputmode="email" required placeholder="seu@email.com" aria-label="E-mail" value="${esc(emailDigitado)}"><button class="go" id="bE">Continuar com e-mail</button></form>`
+   :`<form id="fC"><p>Enviamos um código de 6 números para <b>${esc(emailDigitado)}</b>. Ele vale por 10 minutos.</p><input id="cod" class="cod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required aria-label="Código" placeholder="000000"><button class="go" id="bC">Entrar</button><p><button type="button" id="outro">Usar outro e-mail</button></p></form>`):''}
+  ${!soc&&!PROV.email?'<p>Entrar ainda não está configurado neste servidor.</p>':''}
+  <p class="small" style="text-align:center;margin-top:18px">Sem conta, o app continua funcionando só neste aparelho. Veja a <a href="/privacidade.html">política de privacidade</a>.</p></div>`;
+ }else if(!CONTA.aceite){
+  h=`<div class="in" style="max-width:640px"><h1>Antes de começar</h1><p>O JAH guarda na sua conta o apelido, o ano de nascimento e as respostas de cada criança. São dados de saúde e de crianças, protegidos pela LGPD. Usamos só para mostrar os resultados a você, nunca vendemos, e você pode baixar ou apagar tudo quando quiser.</p>
+  <p>Leia a <a href="/privacidade.html">política de privacidade</a> completa.</p>
+  <label class="ok"><input type="checkbox" id="ac"><span>Sou o responsável legal pelas crianças que vou cadastrar, ou profissional autorizado por esse responsável, e concordo com a política de privacidade.</span></label>
+  ${ERR?`<p class="err" role="alert">${esc(ERR)}</p>`:''}<div class="row"><button class="go" id="bA" disabled>Aceitar e continuar</button><button id="bS">Sair</button></div><p class="small">Conta: ${esc(CONTA.email)}</p></div>`;
+ }else{
+  const imp=!CRI&&temLocal();
+  h=`<div class="in" style="max-width:760px"><h1>Crianças</h1><p class="small">Conta m3d.pro: ${esc(CONTA.email)}</p>${ERR?`<p class="err" role="alert">${esc(ERR)}</p>`:''}
+  ${imp?`<div class="box"><b>Há respostas neste aparelho que ainda não estão em nenhuma criança.</b><p style="margin:.4em 0 0">Dê um apelido abaixo para salvá-las na conta. Se abrir outra criança antes, elas são descartadas.</p></div>`:''}
+  ${LISTA.length?`<div class="kids">${LISTA.map(c=>`<div><span><b>${esc(c.apelido)}</b><span class="small">${c.ano?'Nascimento: '+c.ano+' · ':''}atualizado em ${quando(c.atualizado)}</span></span>${c.id===CRI?'<span class="small">Aberta agora</span><button data-ir="inicio">Continuar</button>':`<button class="go" data-ab="${c.id}">Abrir</button>`}<button data-del="${c.id}">Apagar</button></div>`).join('')}</div>`:'<p>Nenhuma criança ainda. Cadastre a primeira:</p>'}
+  <h2 style="font-size:24px">${imp?'Salvar estas respostas':'Adicionar criança'}</h2>
+  <form class="cad" id="fN"><input id="ap" maxlength="40" required placeholder="Apelido, por exemplo Lia" aria-label="Apelido"><select id="ano" aria-label="Ano de nascimento"><option value="">Ano de nascimento</option>${Array.from({length:19},(_,i)=>new Date().getFullYear()-2-i).map(a=>`<option>${a}</option>`).join('')}</select><p class="small" style="margin:-4px 0 12px">Use um apelido, não o nome completo.</p><button class="go">${imp?'Salvar na conta':'Adicionar'}</button></form>
+  <h2 style="font-size:24px;margin-top:40px">Sua conta</h2><div class="row"><a href="/api/conta/dados" download="jah-meus-dados.json"><button type="button">Baixar meus dados</button></a><button id="bS">Sair</button><button id="bX">Excluir conta</button></div>
+  <p class="small" style="margin-top:12px">Excluir apaga a conta e todas as crianças do JAH, sem volta. Sair também limpa este aparelho.</p></div>`;
+ }
+ el.innerHTML=`<section class="band">${h}</section>`;ERR='';
+ const on=(id,f)=>{const e=$('#'+id,el);if(e)e[e.tagName=='FORM'?'onsubmit':'onclick']=f};
+ const erro=e=>{ERR=e.message;conta()};
+ on('fE',async e=>{e.preventDefault();emailDigitado=$('#em').value.trim();$('#bE').disabled=true;try{await api('/api/auth/codigo',{method:'POST',body:JSON.stringify({email:emailDigitado})});passo=2;conta();$('#cod').focus()}catch(x){erro(x)}});
+ on('fC',async e=>{e.preventDefault();$('#bC').disabled=true;try{await api('/api/auth/entrar',{method:'POST',body:JSON.stringify({email:emailDigitado,codigo:$('#cod').value})});passo=1;await conectar();conta()}catch(x){erro(x)}});
+ on('outro',()=>{passo=1;conta()});
+ const ac=$('#ac',el);if(ac)ac.onchange=()=>$('#bA').disabled=!ac.checked;
+ on('bA',async()=>{try{await api('/api/aceite',{method:'POST'});CONTA.aceite=true;await carregarLista();conta()}catch(x){erro(x)}});
+ on('bS',sair);
+ on('fN',async e=>{e.preventDefault();const imp=!CRI&&temLocal();try{const c=await api('/api/criancas',{method:'POST',body:JSON.stringify({apelido:$('#ap').value,ano:$('#ano').value||null,estado:imp?S:null})});LISTA.push(c);await abrir(c.id)}catch(x){erro(x)}});
+ el.querySelectorAll('[data-ab]').forEach(b=>b.onclick=async()=>{try{await abrir(b.dataset.ab)}catch(x){erro(x)}});
+ el.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>go(b.dataset.ir));
+ el.querySelectorAll('[data-del]').forEach(b=>{let arm=0;b.onclick=async()=>{if(!arm){arm=1;b.textContent='Toque de novo para apagar';return}try{await api('/api/criancas/'+b.dataset.del,{method:'DELETE'});LISTA=LISTA.filter(c=>c.id!==b.dataset.del);if(CRI===b.dataset.del)fechar();conta()}catch(x){erro(x)}}});
+ const bx=$('#bX',el);if(bx){let arm=0;bx.onclick=async()=>{if(!arm){arm=1;bx.textContent='Toque de novo para excluir tudo';return}try{await api('/api/conta',{method:'DELETE'});CONTA=null;LISTA=[];fechar();conta()}catch(x){erro(x)}}}
+}
+
 /* ---------- navegação ---------- */
-const V={inicio(){const n=G.filter(g=>S.g[g.id]).length,t=D.reduce((s,d)=>s+d.q.length,0),c=w=>Object.keys(S.q[w]).length;$('#st1').textContent=`${n} de 5 missões feitas`;$('#st2').textContent=`Família: ${c('casa')} de ${t}. Escola: ${c('escola')} de ${t}`;$('#st3').textContent=n||c('casa')||c('escola')?'Já tem informações para ver':'Ainda sem respostas'},missoes,adultos,relatorio};
+const V={conta,inicio(){const n=G.filter(g=>S.g[g.id]).length,t=D.reduce((s,d)=>s+d.q.length,0),c=w=>Object.keys(S.q[w]).length;$('#st1').textContent=`${n} de 5 missões feitas`;$('#st2').textContent=`Família: ${c('casa')} de ${t}. Escola: ${c('escola')} de ${t}`;$('#st3').textContent=n||c('casa')||c('escola')?'Já tem informações para ver':'Ainda sem respostas'},missoes,adultos,relatorio};
 const go=h=>{location.hash==='#'+h?route():location.hash=h};
-function route(){const h=V[location.hash.slice(1)]?location.hash.slice(1):'inicio';stop();stop=()=>{};for(const k in V)$('#'+k).hidden=k!==h;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));V[h]();scrollTo(0,0)}
+function route(){if(location.hash=='#conta-erro'){ERR='Não foi possível entrar. Tente de novo ou use o código por e-mail.';history.replaceState(null,'','#conta')}const h=V[location.hash.slice(1)]?location.hash.slice(1):'inicio';stop();stop=()=>{};for(const k in V)$('#'+k).hidden=k!==h;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));V[h]();scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 addEventListener('hashchange',route);
 fetch('/api/health').then(r=>r.ok?r.json():{}).then(d=>{IA=!!d.ia;if(IA&&location.hash=='#relatorio')relatorio()}).catch(()=>{});
+conectar();
 const start=d=>{let s=d?.S;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(s?.q?.casa&&s.q.escola&&s.g)S={...blank(),...s};save();route()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

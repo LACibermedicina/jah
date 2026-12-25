@@ -9,6 +9,8 @@ WorkingDirectory=__DIR__/server
 EnvironmentFile=__DIR__/jah.env
 # credenciais comuns a todos os apps m3d.pro (m3d-env); carregadas por último, prevalecem
 EnvironmentFile=-/etc/m3d/comum.env
+# conta única m3d.pro: segredo da sessão e login Google/Microsoft (m3d-conta)
+EnvironmentFile=-/etc/m3d/conta.env
 ExecStart=/usr/bin/env node src/server.js
 Restart=always
 RestartSec=3
@@ -16,6 +18,7 @@ NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true
 PrivateTmp=true
+ReadWritePaths=__DIR__/server/data
 
 [Install]
 WantedBy=multi-user.target
